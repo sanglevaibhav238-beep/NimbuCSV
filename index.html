@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#133e32">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>NimbuCSV • Offline spreadsheet review</title>
+<style>:root {
+  --bg:#f6f8f4; --ink:#172e26; --muted:#586961; --rule:#dfe6df;
+  --pine:#143f32; --jade:#11664a; --lime:#d6f779;
+  --amber:#8e4609; --honey:#fff1d9; --mint:#e8f6eb;
+  color-scheme: light;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
+button, input, textarea, select {font:inherit; color:inherit}
+button,select {cursor:pointer}
+button, select, textarea {background:white; border:1px solid #ced9d1; border-radius:10px; padding:9px 15px; min-height:40px}
+button,select {font-size:14px; font-weight:620}
+button,.brand,.identity,.actions,.cluster,.kicker,.bar,.toolbar,.below,.tabs,.pagination,.dialoghead,#foot,.stathead {display:flex; align-items:center;gap:9px}
+button {justify-content:center; line-height:1.35; transition:background .15s,transform .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:hover:not(:disabled) {background:#edf3ed}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible {outline:3px solid #2388db;outline-offset:2px}
+button.solid {background:var(--pine);color:white;border-color:var(--pine)}
+button.solid:hover:not(:disabled) {background:#236047}
+button.lime {background:var(--lime); color:var(--pine);border-color:transparent}
+button.lime:hover:not(:disabled) {background:#e3ff9e}
+button.ghost {color:white;border-color:#739284;background:#ffffff09}
+button.ghost:hover:not(:disabled) {background:#ffffff22}
+button.plain,button.link {border:0; background:none; padding:6px 10px}
+button.link {color:var(--jade);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.icon {width:19px;height:19px; fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(28px,3.2vw,42px); font-weight:680;line-height:1.18;letter-spacing:-.045em;margin:10px 0 7px}
+h2 {font-size:19px;line-height:1.35;letter-spacing:-.03em}
+h3 {font-size:15px}
+small,.below,footer {font-size:13px; color:var(--muted)}
+.wrap {width:min(1120px,93%);margin:auto}
+header {background:white;border-bottom:1px solid var(--rule)}
+.bar {height:72px}
+.bar,.toolbar,.below,.tabs,.pagination,.dialoghead,.stathead {justify-content:space-between}
+.brand {gap:0;font-size:23px; font-weight:780;letter-spacing:-1px}
+.brand svg {margin-right:10px}
+.brand span {font-weight:470}
+#lang {padding:6px 9px;min-height:36px}
+#hero {background:linear-gradient(110deg,#103e31 45%,#245841);border-radius:22px;position:relative;overflow:hidden;color:white;padding:29px 34px 32px;margin-top:26px}
+#hero.dropping {outline:4px solid #88bc39}
+#hero p {color:#d8e8df;font-size:16px}
+#hero .cluster {margin-top:22px;gap:12px}
+#hero button {padding:11px 18px;min-height:45px}
+#hero .drop {color:#c5d9cd;margin-left:6px}
+.kicker {font-size:13px;font-weight:560;color:#dbf89f;gap:6px}
+.kicker .icon{width:17px;height:17px}
+.motif {position:absolute;width:340px;height:340px;right:20px;top:50%;transform:translateY(-50%);pointer-events:none;background:repeating-radial-gradient(circle at center,transparent 0 21px,#dfff9d21 21px 22px);border-radius:50%}
+.paper {width:137px;height:154px;border-radius:15px;position:absolute;left:100px;top:90px}
+.rear {background:#6b9c74;transform:rotate(-14deg) translate(-12px,-6px);border:1px solid #c6e6ac}
+.front {background:#f6ffe5;transform:rotate(9deg);color:var(--pine);padding:14px;box-shadow:0 16px 32px #0b332c45}
+.front b {background:#daefad;border-radius:7px;display:grid;place-items:center;width:35px;height:35px;font-size:22px}
+.lines {position:absolute;left:60px;top:22px;width:58px;border-top:6px solid #528563}
+.lines:after {content:"";display:block;width:70%;border-top:5px solid #bcd5aa;margin-top:7px}
+.sheet {height:67px;margin-top:12px;border-radius:5px;background:linear-gradient(90deg,transparent 32%,#f6ffe5 32% 35%,transparent 35% 66%,#f6ffe5 66% 69%,transparent 69%),linear-gradient(#578665 21%,transparent 21%),repeating-linear-gradient(transparent 0 3px,#c5deba 3px 17px)}
+.seal {position:absolute;background:var(--lime);border:5px solid #20523d;color:var(--pine);display:grid;place-items:center;right:69px;bottom:69px;height:68px;width:68px;border-radius:50%;transform:rotate(-8deg)}
+.seal .icon{width:36px;height:36px;stroke-width:3}
+.star {position:absolute;top:79px;right:44px;color:var(--lime);height:32px;width:32px}
+#metrics {display:grid;grid-template-columns:repeat(3,1fr) 1.27fr;gap:14px;margin:20px 0}
+.stat,.panel {border:1px solid var(--rule);border-radius:16px;background:white;box-shadow:0 2px 4px #173a231f}
+.stat {min-width:0;display:flex;align-items:stretch;flex-direction:column;justify-content:space-between;padding:15px 19px;gap:7px;font-size:14px;text-align:left;color:var(--ink);font-weight:500}
+.stathead {color:var(--muted);flex-direction:row-reverse;justify-content:flex-end;line-height:1.25;gap:9px}
+.stathead .icon {border-radius:8px;padding:6px;height:30px;width:30px;background:#edf2ff;color:#415792}
+.stat:nth-child(2) .icon {color:var(--jade);background:var(--mint)}
+.stat:nth-child(3) .icon {color:var(--amber);background:var(--honey)}
+.stat:last-child .stathead .icon {background:#ecf7cf;color:#416322}
+.stathead>span {min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.choices {flex-wrap:wrap}
+.choices button[aria-pressed=true] {background:var(--mint);border-color:var(--jade);color:var(--jade)}
+.stat strong {display:flex;align-items:center;letter-spacing:-.04em;font-size:28px;line-height:1.3;min-width:0}
+.stat strong span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong .icon {background:none;color:inherit;margin-left:auto;width:22px;padding:3px}
+.panel {overflow:hidden}
+.toolbar {padding:20px 22px 12px}
+.identity {min-width:0}
+.identity h2 {text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.identity>.icon {color:var(--jade);width:23px;height:23px}
+#sample,.badge {color:#366033;background:#eaf4dd;border-radius:6px;font-weight:600;font-size:12px;padding:3px 8px;white-space:nowrap}
+.tabs {padding:0 22px;border-bottom:1px solid var(--rule)}
+#filters {gap:18px}
+#filters button {background:none;border:0;border-bottom:3px solid transparent;padding:14px 1px;border-radius:0;color:var(--muted);gap:7px;font-weight:560}
+#filters button[aria-pressed=true] {border-bottom-color:var(--jade);color:var(--jade);font-weight:680}
+#filters small {padding:1px 6px;background:#edf1ed;color:#42544b;border-radius:6px;font-size:12px}
+#filters button:nth-child(2) small,.warn,.callout {background:var(--honey);color:var(--amber)}
+#mode {background:#eff2ed;padding:3px;gap:0;border-radius:9px}
+#mode button {min-height:29px;padding:5px 12px;font-size:12px;border:0;color:var(--muted);background:none;border-radius:7px}
+#mode button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #182e2230;color:var(--ink)}
+.grid {overflow:auto}
+table {border-collapse:collapse;width:100%;text-align:left;font-size:14px;white-space:nowrap}
+td,th {border-bottom:1px solid #e8ede7;height:47px;padding:5px 15px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th {font-size:12px;font-weight:630;background:#f8faf7;color:var(--muted);height:38px}
+td:first-child,th:first-child {text-align:center;width:54px;padding:0 7px;color:var(--muted);font-size:13px}
+td:last-child,th:last-child {width:60px;padding:3px 14px}
+td:last-child button {min-height:34px;padding:7px;color:#5e7266}
+td .icon {width:16px;height:16px;vertical-align:-3px}
+.numeric {text-align:right}
+tbody tr {cursor:pointer}
+tbody tr:hover {background:#f4f9f1}
+.changed {color:var(--jade);font-weight:570}
+.warn {display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;font-size:13px;font-weight:570;max-width:100%}
+.warn span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flagged td:first-child {border-left:3px solid #efad52}
+.strike {opacity:.62;text-decoration:line-through}
+.empty {text-align:center;padding:58px 0;border-bottom:1px solid var(--rule);color:var(--muted)}
+.pagination {padding:13px 20px;min-height:60px}
+#pages button {min-height:32px;padding:6px}
+#pages {white-space:nowrap}
+.below {padding:10px 0;flex-wrap:wrap}
+footer {padding:8px 0 25px}
+.callout {font-size:14px;padding:12px 15px;overflow-wrap:anywhere;border-radius:9px;line-height:1.6}
+#error {margin-top:12px}
+#notice {position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--pine);color:white;border-radius:12px;padding:14px 20px;width:max-content;max-width:90vw}
+dialog {width:min(510px,94vw);max-width:100%;max-height:92vh;max-height:92dvh;border:0;border-radius:18px;color:inherit;padding:0;box-shadow:0 28px 80px #15352942}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop {background:#081e18a0;backdrop-filter:blur(3px)}
+.dialoghead {padding:15px 18px 12px 23px;border-bottom:1px solid var(--rule)}
+.dialoghead h2 {overflow-wrap:anywhere}
+#body {padding:20px 23px;display:flex;flex-direction:column;gap:15px;overflow:auto;overflow-wrap:anywhere}
+#body p,#body li {font-size:14px;color:var(--muted)}
+#body ol {padding-left:21px;margin:0}
+#body li {padding:0 0 12px 5px}
+#body li::marker {font-weight:700;color:var(--jade)}
+#body label {font-weight:590;font-size:14px;display:flex;align-items:center;gap:10px}
+#body label.field {display:grid;gap:5px}
+#body label.split {justify-content:space-between;flex-wrap:wrap}
+#body select {min-width:135px;font-weight:500}
+#body input {width:18px;height:18px;flex:none;accent-color:var(--jade)}
+#body .block {display:flex;flex-direction:column;gap:10px}
+#body textarea {width:100%;padding:10px;resize:vertical;display:block;min-height:46px;font-weight:400;font-size:16px}
+#body textarea[rows="6"] {min-height:150px}
+#body .tile {text-align:left;align-items:center;justify-content:space-between;padding:14px;gap:12px}
+.tile small {display:block;font-weight:400;line-height:1.45;margin-top:3px}
+#foot {justify-content:flex-end;border-top:1px solid var(--rule);padding:14px 22px;flex-wrap:wrap}
+#foot:empty {display:none}
+#foot .link {margin-right:auto}
+.sr {width:1px;height:1px;overflow:hidden;clip-path:inset(100%);position:absolute}
+.phone {display:none}
+@media (max-width:960px) {
+  .motif {right:-38px;transform:translateY(-50%) scale(.8)}
+  #hero h1,#hero p {max-width:72%}
+  .stat {padding:13px}
+  .stat strong {font-size:23px}
+  .stathead {font-size:13px}
+  .stathead .icon {width:25px;height:25px;padding:4px}
+}
+@media (max-width:760px) {
+  .motif,.drop {display:none}
+  #hero h1,#hero p {max-width:none}
+  #metrics {grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+  .stat {border-radius:13px;gap:4px;padding:12px}
+  .toolbar {flex-wrap:wrap;padding:15px 15px 8px}
+  .identity h2 {font-size:17px}
+  .tabs {flex-wrap:wrap;gap:4px;padding:0 15px}
+  #filters {gap:14px}
+  #filters button {font-size:13px;padding:10px 0}
+  #mode {margin:4px 0}
+  .pagination {padding:12px 15px;flex-wrap:wrap}
+  #hero {padding:23px;border-radius:17px;margin-top:16px}
+  #hero p {font-size:14px}
+  .bar {height:62px}
+  .brand {font-size:20px}
+  .brand svg {width:32px;margin-right:7px}
+  #guide {font-size:0;gap:0;padding:7px}
+  #guide svg {width:22px;height:22px}
+  .actions {gap:7px}
+  .actions button {padding:8px 12px;font-size:13px}
+  .below {gap:2px}
+}
+@media (max-width:620px) {
+  #hero {padding:20px}
+  #hero h1 {font-size:clamp(21px,5.85vw,26px);text-wrap:balance}
+  #hero .cluster {margin-top:17px;gap:9px}
+  #hero button {min-height:43px;padding:10px 13px;font-size:14px}
+  .kicker {font-size:12px}
+  .stathead {gap:6px;font-size:12px}
+  .stat strong {font-size:clamp(17px,5.2vw,23px)}
+  .stat strong .icon {width:14px;padding:0}
+  .identity {flex:1 1 100%}
+  .toolbar {gap:12px}
+  .actions {flex:1}
+  .actions button {flex:1}
+  .tabs {flex-direction:column-reverse;align-items:stretch;gap:2px}
+  #mode button {flex:1;min-height:32px}
+  #filters {gap:4px;justify-content:space-between}
+  #filters button {gap:4px;min-height:45px}
+  .phone {display:block}
+  .grid {display:none}
+  button.card {width:100%;border-radius:0;border:0;border-bottom:1px solid var(--rule);padding:13px 15px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);text-align:left;font-weight:450}
+  .card .top {display:flex;align-items:center;justify-content:space-between}
+  .card .top .icon {height:16px;color:var(--muted)}
+  .card .pairs {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .card .pair {min-width:0;display:flex;flex-direction:column;align-items:start;gap:3px}
+  .card .pair small {font-size:12px}
+  .pair>span,.pair>small {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .warn {font-size:13px;white-space:normal}
+  .card.flagged {box-shadow:inset 3px 0 #e9a449}
+  .card .pair .warn {display:flex;max-width:100%}
+  .card .pair .warn span {white-space:nowrap}
+  .pagination {gap:8px}
+  #pages {margin-left:auto}
+  #foot {padding:12px}
+  #foot button {padding:9px 11px}
+  #body {padding:16px}
+}
+@media (max-width:370px) {
+  .stat {padding:10px}
+  .stathead .icon {display:none}
+  .stat strong {font-size:17px}
+  #hero button {padding:9px;font-size:13px}
+  #hero .cluster {flex-wrap:wrap}
+  #filters button {font-size:12px}
+  #lang {padding:5px}
+  .bar .cluster {gap:2px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6m-6 5h4"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 13h8m-8 4h5"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5L12 2zm-4 9 3 3 5-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></symbol>
+  <symbol id="i-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="m10.2 4-8 14a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3l-8-14a2.1 2.1 0 0 0-3.6 0ZM12 10v4m0 3h.01"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1 1-5zm10-10 4 4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4c0 6 3 9 8 9-5 0-8 3-8 8 0-5-3-8-8-8 5 0 8-3 8-9Zm9-2v6m-3-3h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-sum" viewBox="0 0 24 24"><path d="M6 4h13M6 9h13M7 4c10 0 10 10 0 10l8 7"/></symbol>
+</defs>
+</svg>
+<header><div class="bar wrap">
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="12" fill="#154535"/>
+    <g transform="rotate(-38 20 20)" fill="#d6f676"><path d="M5 18a15 15 0 0 0 30 0Z"/><path d="M20 15Q20 3 33 6Q31 15 20 15" fill="#efffae"/>
+    <path d="M20 18v14m-1-14-9 10m11-10 9 10M7 17a13 13 0 0 0 26 0Z" fill="none" stroke="#154535" stroke-width="1.5"/></g>
+  </svg>Nimbu<span>CSV</span></div>
+  <div class="cluster"><button id="guide" class="plain" data-icon="help" data-label="guide"></button>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="hero">
+    <div class="kicker"><svg class="icon"><use href="#i-shield"/></svg><span data-label="local"></span></div>
+    <h1 data-label="title"></h1><p data-label="subtitle"></p>
+    <div class="cluster"><button class="lime" data-icon="open" data-label="open" id="open"></button>
+      <button class="ghost" id="paste" data-icon="paste" data-label="paste"></button>
+      <small data-label="drop" class="drop"></small></div>
+    <input type="file" id="file" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+    <div class="motif" aria-hidden="true">
+      <div class="paper rear"></div>
+      <div class="paper front"><b>₹</b><div class="lines"></div><div class="sheet"></div></div>
+      <div class="seal"><svg class="icon"><use href="#i-check"/></svg></div>
+      <svg class="icon star"><use href="#i-spark"/></svg>
+    </div>
+  </section>
+  <div role="alert" id="error" class="callout" hidden></div>
+  <div id="metrics"></div>
+  <section class="panel">
+    <div class="toolbar">
+      <div class="identity"><svg class="icon"><use href="#i-file"/></svg><h2 id="filename"></h2><span id="sample" data-label="sample"></span></div>
+      <div class="actions"><button data-icon="rules" data-label="rules" id="rules"></button><button data-icon="export" data-label="export" class="solid" id="export"></button></div>
+    </div>
+    <div class="tabs"><div id="filters" class="cluster"></div><div id="mode" class="cluster"></div></div>
+    <div id="warn" class="callout" hidden></div>
+    <div id="data"></div>
+    <div class="pagination"><small id="tip"></small><div id="pages" class="cluster"></div></div>
+    <div aria-live="polite" class="sr" id="summary"></div>
+  </section>
+  <div class="below"><span data-label="formats"></span><div class="cluster">
+    <button id="reset" class="link" data-label="reset"></button>
+    <button id="clear" class="link" data-label="hide"></button>
+  </div></div>
+</main>
+<footer class="wrap"><b>NimbuCSV</b> &nbsp; v0.1.0 &nbsp; / &nbsp; MIT</footer>
+<dialog id="dialog" aria-labelledby="heading">
+  <div class="dialoghead"><h2 id="heading"></h2><button id="dismiss" class="plain"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div id="body"></div>
+  <div id="dialogError" class="callout" role="alert" hidden></div>
+  <div id="foot"></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<noscript>This offline tool requires JavaScript. Open the downloaded HTML file in a browser.</noscript>
+<script>'use strict';
+const DEMO = "Invoice,Date,Item,Amount,City\n00041,14/12/2026,Canvas bags,\"₹1,23,456.70\",Pune\n00042,03/04/2026,Desk lamps,\"₹2,450\",Nashik\n00043,2026-12-15,Paper packs,\"१,२८०.५०\",Mumbai\n00044,16-12-2026,Return,(₹350.00),Pune\n00045,17/12/2026,Notebooks,\"₹12,40\",Nagpur\n00046,2026-12-18,Labels,890.00,Thane\n00046,2026-12-18,Labels,890.00,Thane\n00047,19.12.2026,Art prints,\"INR 5,300\",Satara\n";
+/* NimbuCSV • Offline CSV review engine • MIT */
+'use strict';
+
+const Nimbu = (() => {
+  const limits = Object.freeze({ bytes: 2097152, rows: 10000, fields: 100000, columns: 100, length: 16000 });
+  const separators = [',', '\t', ';', '|'];
+  const kinds = ['text', 'money', 'date'];
+  const orders = ['ask', 'dmy', 'mdy'];
+  const unsupported = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff\p{Cs}]/u;
+
+  class InputError extends Error {
+    constructor(code, record = 0, column = 0) {
+      super(code + (record ? ' at record ' + record : '') + (column ? ', column ' + column : ''));
+      this.name = 'InputError';
+      Object.assign(this, { code, record, column });
+    }
+  }
+
+  function validateCell(value, record, column) {
+    if (typeof value !== 'string' || unsupported.test(value)) throw new InputError('character', record, column);
+    if (value.length > limits.length) throw new InputError('long', record, column);
+  }
+
+  // Count only unquoted separators in the header. Ties favor comma, then tab.
+  function detect(text) {
+    const counts = [0, 0, 0, 0];
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === '\n' || c === '\r') break;
+      const pos = separators.indexOf(c);
+      if (pos !== -1) counts[pos]++;
+    }
+    return separators[counts.indexOf(Math.max(...counts))];
+  }
+
+  // Strict rectangular input. Quoted line breaks belong to their field.
+  function parse(source, delimiter = 'auto') {
+    if (typeof source !== 'string') throw new InputError('encoding');
+    if (source.length > limits.bytes || new TextEncoder().encode(source).length > limits.bytes)
+      throw new InputError('size');
+    const text = source.replace(/^\ufeff/, '');
+    if (!text.trim()) throw new InputError('empty');
+    if (delimiter === 'auto') delimiter = detect(text);
+    if (!separators.includes(delimiter)) throw new InputError('separator');
+    let row = [], value = '', quoted = false, closed = false, count = 0;
+    const records = [];
+    function fail(code) { throw new InputError(code, records.length + 1, row.length + 1); }
+    function pushField() {
+      if (++count > limits.fields || row.length >= limits.columns) fail('limit');
+      validateCell(value, records.length + 1, row.length + 1);
+      row.push(value);
+      value = '';
+      closed = false;
+    }
+    function pushRecord() {
+      pushField();
+      if (records.length > limits.rows) fail('limit');
+      if (records.length && records[0].length !== row.length)
+        throw new InputError('width', records.length + 1);
+      records.push(row);
+      row = [];
+    }
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') value += c;
+        else if (text[i + 1] === '"') { value += '"'; i++; }
+        else { closed = true; quoted = false; }
+      } else if (c === delimiter) pushField();
+      else if (c === '\n' || c === '\r') {
+        pushRecord();
+        if (c === '\r' && text[i + 1] === '\n') i++;
+      } else if (closed) fail('quote');
+      else if (c === '"') {
+        if (value.length) fail('quote');
+        quoted = true;
+      } else value += c;
+      if (value.length > limits.length) fail('long');
+    }
+    if (quoted) fail('quote');
+    if (row.length || value.length || closed) pushRecord();
+    const header = records.shift();
+    const seen = new Set();
+    header.forEach((label, i) => {
+      const key = label.trim().normalize('NFC').toLowerCase();
+      if (!key || seen.has(key)) throw new InputError('header', 1, i + 1);
+      seen.add(key);
+    });
+    if (!records.length) throw new InputError('noRows');
+    return { header, rows: records, delimiter };
+  }
+
+  const digits = str => str.replace(/[०-९]/g, c => String(c.charCodeAt(0) - 0x966));
+
+  // Parse without converting through floating point or silently rounding.
+  function parseMoney(input) {
+    let s = digits(input.trim()).replace(/^−/, '-');
+    if (!s || s.length > 90) return null;
+    const inBrackets = s.startsWith('(') && s.endsWith(')');
+    if (inBrackets) s = s.slice(1, -1).trim();
+    const parts = /^([+-]?)\s*(₹|INR|Rs\.?)?\s*([+-]?)\s*([0-9,]+)(?:\.([0-9]{1,2}))?$/i.exec(s);
+    if (!parts) return null;
+    const [, before, , after, whole, fraction = ''] = parts;
+    if ((before && after) || (inBrackets && (before || after))) return null;
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(whole)) return null;
+    const amount = BigInt(whole.replaceAll(',', '') + fraction.padEnd(2, '0'));
+    return (inBrackets || before === '-' || after === '-') ? -amount : amount;
+  }
+
+  function decimal(paise, group = false) {
+    const negative = paise < 0n;
+    const abs = negative ? -paise : paise;
+    const rupees = (abs / 100n).toString();
+    const prefix = group && rupees.length > 3
+      ? rupees.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + rupees.slice(-3)
+      : rupees;
+    return (negative ? '-' : '') + prefix + '.' + String(abs % 100n).padStart(2, '0');
+  }
+
+  function parseDate(text, order = 'ask') {
+    if (!orders.includes(order)) throw new InputError('options');
+    const s = digits(text.trim());
+    const iso = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/.exec(s);
+    const local = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})$/.exec(s);
+    if (!iso && !local) return { issue: 'badDate' };
+    let year, month, day;
+    if (iso) [year, month, day] = [+iso[1], +iso[3], +iso[4]];
+    else {
+      const a = +local[1], b = +local[3];
+      year = +local[4];
+      if (!a || !b || !year) return { issue: 'badDate' };
+      if (order === 'ask' && a <= 12 && b <= 12 && a !== b) return { issue: 'ambiguous' };
+      const monthFirst = order === 'mdy' || (order === 'ask' && b > 12);
+      [month, day] = monthFirst ? [a, b] : [b, a];
+    }
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > days[month]) return { issue: 'badDate' };
+    return { value: [year.toString().padStart(4, '0'), String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-') };
+  }
+
+  function infer(label) {
+    const key = label.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s*\((?:₹|inr|rs\.?)\)$/i, '').trim();
+    if (/^(amount|debit|credit|total|price|cost|balance|sales|unit price|राशि|रक्कम|किंमत|जमा|खर्च|मूल्य|रुपये)$/.test(key)) return 'money';
+    if (/^(date|txn date|transaction date|invoice date|order date|payment date|दिनांक|तारीख|तिथि)$/.test(key)) return 'date';
+    return 'text';
+  }
+
+  function formulaLike(value) {
+    return /^[\s\p{Cf}]*[=+@\-＝＋＠－]/u.test(value) || /^[\t\r\n]/.test(value);
+  }
+
+  function settings(table, options = {}) {
+    const allowed = ['types', 'order', 'trim', 'dedupe'];
+    if (!options || typeof options !== 'object' || Array.isArray(options) ||
+        Object.keys(options).some(key => !allowed.includes(key))) throw new InputError('options');
+    const cfg = { order: 'ask', trim: false, dedupe: false, types: table.header.map(infer), ...options };
+    if (!Array.isArray(cfg.types) || cfg.types.length !== table.header.length ||
+        !Array.from(cfg.types).every(type => kinds.includes(type)) || !orders.includes(cfg.order) ||
+        typeof cfg.trim !== 'boolean' || typeof cfg.dedupe !== 'boolean') throw new InputError('options');
+    return cfg;
+  }
+
+  function review(table, options = {}) {
+    const cfg = settings(table, options);
+    const sums = cfg.types.map((kind, column) => kind === 'money' ? { column, paise: 0n, count: 0 } : null);
+    const seen = new Map();
+    const stats = { input: table.rows.length, output: 0, changes: 0, review: 0, duplicates: 0, guarded: 0 };
+    const records = table.rows.map((raw, index) => {
+      const number = index + 2;
+      const key = JSON.stringify(raw);
+      const duplicateOf = seen.get(key);
+      if (duplicateOf) stats.duplicates++;
+      else seen.set(key, number);
+      const omit = Boolean(cfg.dedupe && duplicateOf);
+      const issues = [];
+      if (duplicateOf && !omit) issues.push({ code: 'duplicate', column: null, first: duplicateOf });
+      if (!omit && raw.every(v => !v.trim())) issues.push({ code: 'blank', column: null });
+      const cells = raw.map((original, column) => {
+        const type = cfg.types[column];
+        let value = cfg.trim ? original.trim() : original;
+        let issue, numeric = false;
+        if (original.trim() && type === 'money') {
+          const paise = parseMoney(original);
+          if (paise === null) issue = 'badMoney';
+          else {
+            value = decimal(paise);
+            if (!omit) { sums[column].paise += paise; sums[column].count++; }
+            numeric = value.replace(/[-.]/g, '').length <= 15;
+            if (!numeric) issue = 'precise';
+          }
+        } else if (original.trim() && type === 'date') {
+          const result = parseDate(original, cfg.order);
+          if (result.issue) issue = result.issue;
+          else value = result.value;
+        }
+        const guarded = !numeric && formulaLike(value);
+        if (guarded && !omit) stats.guarded++;
+        if (issue && !omit) issues.push({ code: issue, column });
+        if (guarded && !omit) issues.push({ code: 'formula', column });
+        if (value !== original && !omit) stats.changes++;
+        return { value, numeric, guarded, changed: value !== original };
+      });
+      if (!omit) stats.output++;
+      if (issues.length) stats.review++;
+      return { number, duplicateOf, omit, issues, cells };
+    });
+    const headerIssues = [];
+    table.header.forEach((key, column) => {
+      if (formulaLike(key)) { headerIssues.push({ column, code: 'formula' }); stats.guarded++; }
+    });
+    const totals = sums.filter(Boolean).map(({ column, paise, count }) => ({
+      column, amount: decimal(paise), display: decimal(paise, true), count
+    }));
+    return { header: table.header.slice(), delimiter: table.delimiter, options: cfg, stats, records, totals, headerIssues };
+  }
+
+  // A minimal diagnostic report. Deliberately omit raw values, header names and totals.
+  function diagnostics(report) {
+    const issues = report.headerIssues.map(issue => ({ record: 1, ...issue }));
+    const omitted = [];
+    for (const row of report.records) {
+      if (row.omit) omitted.push({ record: row.number, first: row.duplicateOf });
+      for (const issue of row.issues) issues.push({ record: row.number, ...issue });
+    }
+    return { stats: report.stats, issues: issues.map(issue => ({
+      ...issue, column: issue.column === null ? null : issue.column + 1
+    })), omitted };
+  }
+
+  function csv(report) {
+    const quote = (value, guard) => '"' + (guard ? "'" : '') + value.replaceAll('"', '""') + '"';
+    const lines = [report.header.map(s => quote(s, formulaLike(s))).join(',')];
+    for (const row of report.records) {
+      if (!row.omit) lines.push(row.cells.map(cell => quote(cell.value, cell.guarded)).join(','));
+    }
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  function decode(bytes) {
+    if (bytes.byteLength > limits.bytes) throw new InputError('size');
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { throw new InputError('encoding'); }
+  }
+  return Object.freeze({ parse, review, csv, decode, diagnostics, infer, parseMoney, decimal, parseDate,
+    limits, InputError, validateCell, formulaLike });
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Nimbu;
+
+/* Write a small, deterministic, uncompressed Open XML workbook without dependencies. */
+'use strict';
+const NimbuWorkbook = (() => {
+  const encoder = new TextEncoder();
+  const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const sheetNS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const relNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const pkgNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+  // ZIP requires the CRC-32 of each member, including uncompressed members.
+  const table = Uint32Array.from({ length: 256 }, (_, c) => {
+    for (let n = 0; n < 8; n++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    return c >>> 0;
+  });
+  function checksum(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = table[(crc ^ byte) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function zip(members) {
+    const files = Object.entries(members).map(([name, value]) => ({
+      name: encoder.encode(name), data: encoder.encode(value)
+    }));
+    const total = files.reduce((n, f) => n + 76 + 2 * f.name.length + f.data.length, 22);
+    const output = new Uint8Array(total);
+    const view = new DataView(output.buffer);
+    let pos = 0;
+    function u16(n) { view.setUint16(pos, n, true); pos += 2; }
+    function u32(n) { view.setUint32(pos, n, true); pos += 4; }
+    function append(bytes) { output.set(bytes, pos); pos += bytes.length; }
+    function header(file) {
+      u16(20); u16(0); u16(0); u16(0); u16(33); // v2, stored, 1980-01-01
+      u32(file.crc); u32(file.data.length); u32(file.data.length);
+      u16(file.name.length); u16(0);
+    }
+    for (const file of files) {
+      file.offset = pos;
+      file.crc = checksum(file.data);
+      u32(0x04034b50); header(file); append(file.name); append(file.data);
+    }
+    const start = pos;
+    for (const file of files) {
+      u32(0x02014b50); u16(20); header(file);
+      u16(0); u16(0); u16(0); u32(0); u32(file.offset); append(file.name);
+    }
+    const size = pos - start;
+    u32(0x06054b50); u16(0); u16(0); u16(files.length); u16(files.length);
+    u32(size); u32(start); u16(0);
+    return output;
+  }
+
+  function escape(value) {
+    return value.replace(/_(?=x[0-9a-f]{4}_)/gi, '_x005F_')
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('\r', '&#13;');
+  }
+
+  function colName(i) {
+    let name = '';
+    for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26))
+      name = String.fromCharCode(65 + (n - 1) % 26) + name;
+    return name;
+  }
+
+  function sheet(header, rows) {
+    const widths = header.map(s => Math.min(45, Math.max(14, s.length + 5)));
+    const body = [];
+    function add(cells, heading = false) {
+      const rn = body.length + 1;
+      const line = cells.map(({ value, numeric }, i) => {
+        const ref = ' r="' + colName(i) + rn + '"';
+        widths[i] = Math.min(45, Math.max(widths[i], value.length + 3));
+        if (numeric && /^-?\d+\.\d{2}$/.test(value))
+          return '<c' + ref + ' s="2" t="n"><v>' + value + '</v></c>';
+        const style = heading ? 1 : 0;
+        return '<c' + ref + ' s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' +
+          escape(value) + '</t></is></c>';
+      }).join('');
+      body.push('<row r="' + rn + '"' + (heading ? ' ht="23" customHeight="1"' : '') + '>' + line + '</row>');
+    }
+    add(header.map(value => ({ value })), true);
+    for (const row of rows) add(row);
+    const range = 'A1:' + colName(header.length - 1) + body.length;
+    return xml + '<worksheet xmlns="' + sheetNS + '"><dimension ref="' + range + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<cols>' + widths.map((width, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) +
+        '" width="' + width + '" customWidth="1"/>').join('') + '</cols>' +
+      '<sheetData>' + body.join('') + '</sheetData><autoFilter ref="' + range + '"/></worksheet>';
+  }
+
+  const styles = xml + '<styleSheet xmlns="' + sheetNS + '">' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF164C3A"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+    '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+  function relationships(items) {
+    return xml + '<Relationships xmlns="' + pkgNS + '">' + items.map(([type, target], i) =>
+      '<Relationship Id="rId' + (i + 1) + '" Type="' + relNS + '/' + type + '" Target="' +
+      target + '"/>').join('') + '</Relationships>';
+  }
+  function workbook(report) {
+    const notes = {
+      duplicate: 'Exact repeat of input record ', omitted: 'Omitted repeat of input record ',
+      badDate: 'Invalid date or wrong order. Kept as text.',
+      ambiguous: 'Day and month unclear. Kept as text.',
+      badMoney: 'Check grouping, sign or decimals. Kept as text.',
+      formula: 'Formula-like text. Stored as a string.',
+      precise: 'Long amount. Counted in app total, stored as text.',
+      blank: 'Blank record retained.'
+    };
+    const review = [];
+    function note(record, dest, column, reason) {
+      review.push([record, dest, column === null ? 'All' : colName(column), reason].map(x => ({ value: String(x) })));
+    }
+    for (const issue of report.headerIssues) note(1, 1, issue.column, notes[issue.code]);
+    const data = [];
+    for (const row of report.records) {
+      if (row.omit) { note(row.number, '—', null, notes.omitted + row.duplicateOf); continue; }
+      data.push(row.cells);
+      for (const issue of row.issues)
+        note(row.number, data.length + 1, issue.column, notes[issue.code] + (issue.first || ''));
+    }
+    if (!review.length) note('—', '—', null, 'No outstanding flags from the selected checks.');
+    const parts = [
+      ['workbook', 'sheet.main'], ['styles', 'styles'], ['worksheets/sheet1', 'worksheet'], ['worksheets/sheet2', 'worksheet']
+    ];
+    return zip({
+      '[Content_Types].xml': xml + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' + parts.map(([part, type]) =>
+          '<Override PartName="/xl/' + part + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.' + type + '+xml"/>'
+        ).join('') + '</Types>',
+      '_rels/.rels': relationships([['officeDocument', 'xl/workbook.xml']]),
+      'xl/workbook.xml': xml + '<workbook xmlns="' + sheetNS + '" xmlns:r="' + relNS +
+        '"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Review" sheetId="2" r:id="rId2"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': relationships([
+        ['worksheet', 'worksheets/sheet1.xml'], ['worksheet', 'worksheets/sheet2.xml'], ['styles', 'styles.xml']
+      ]),
+      'xl/styles.xml': styles,
+      'xl/worksheets/sheet1.xml': sheet(report.header, data),
+      'xl/worksheets/sheet2.xml': sheet(['Input record', 'Data row', 'Column', 'Review note'], review)
+    });
+  }
+  return workbook;
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = NimbuWorkbook;
+
+'use strict';
+// English | Hindi | Marathi. Keep the error keys aligned with nimbu.js.
+const words = {
+  language: ['Language', 'भाषा', 'भाषा'],
+  guide: ['Quick guide', 'कैसे इस्तेमाल करें', 'वापर कसा करावा'],
+  local: ['Offline • Files stay on this device', 'ऑफ़लाइन • फ़ाइल यहीं रहती है', 'ऑफलाइन • फाइल इथेच राहते'],
+  title: ['Get your CSV ready for Excel', 'CSV को Excel के लिए तैयार करें', 'Excel साठी CSV तयार करा'],
+  subtitle: ['Check rupees, dates and duplicate rows before you export.', 'रुपये, तारीख और दोहराई गई पंक्तियाँ जाँचें।', 'रुपये, तारखा आणि पुनरावृत्ती झालेल्या ओळी तपासा.'],
+  open: ['Open CSV', 'CSV खोलें', 'CSV उघडा'],
+  paste: ['Paste data', 'डेटा पेस्ट करें', 'डेटा पेस्ट करा'],
+  drop: ['or drop a file here', 'या फ़ाइल यहाँ डालें', 'किंवा इथे फाइल सोडा'],
+  rows: ['Rows to export', 'निर्यात की पंक्तियाँ', 'निर्यात होणाऱ्या ओळी'],
+  normalized: ['Cells formatted', 'बदले हुए सेल', 'स्वरूप बदललेले सेल'],
+  flagged: ['Rows to review', 'जाँच की पंक्तियाँ', 'तपासायच्या ओळी'],
+  total: ['Valid amounts', 'सही रकम', 'वैध रक्कम'],
+  columns: ['Columns', 'कॉलम', 'स्तंभ'],
+  sample: ['Sample', 'उदाहरण', 'नमुना'],
+  again: ['Load sample', 'उदाहरण खोलें', 'नमुना उघडा'],
+  reset: ['Reset edits', 'बदलाव हटाएँ', 'बदल रद्द करा'],
+  restore: ['Restore original file and default rules?', 'मूल डेटा और नियम वापस लाएँ?', 'मूळ डेटा आणि नियम पुन्हा वापरायचे?'],
+  replace: ['Replace this review and discard edits?', 'यह डेटा और बदलाव हटाकर नई फ़ाइल खोलें?', 'सध्याचे बदल रद्द करून नवीन फाइल उघडायची?'],
+  rules: ['Rules', 'नियम', 'नियम'],
+  export: ['Export', 'डाउनलोड', 'डाउनलोड'],
+  all: ['All rows', 'सभी', 'सर्व'],
+  attention: ['Review', 'जाँच', 'तपासणी'],
+  changes: ['Changes', 'बदलाव', 'बदल'],
+  before: ['Original', 'मूल', 'मूळ'],
+  after: ['Preview', 'परिणाम', 'पूर्वदृश्य'],
+  view: ['View', 'दृश्य', 'दृश्य'],
+  detail: ['Edit row', 'पंक्ति बदलें', 'ओळ बदला'],
+  row: ['Record', 'रिकॉर्ड', 'नोंद'],
+  previous: ['Previous', 'पिछला', 'मागील'],
+  next: ['Next', 'अगला', 'पुढील'],
+  chooseOne: ['Choose a date for this row', 'इस पंक्ति की तारीख चुनें', 'या ओळीची तारीख निवडा'],
+  keepAll: ['Still included. To remove exact repeats, use Rules.', 'शामिल है। समान पंक्तियाँ हटाने के लिए नियम देखें।', 'ओळ समाविष्ट आहे. पुनरावृत्ती वगळण्यासाठी नियम पहा.'],
+  nothing: ['No rows in this view.', 'इस सूची में कोई पंक्ति नहीं है।', 'या यादीत ओळी नाहीत.'],
+  ready: ['No rows need review.', 'जाँच के लिए कुछ बाकी नहीं है।', 'तपासणीसाठी काही बाकी नाही.'],
+  omitted: ['Omitted', 'हटाई गई', 'वगळलेली'],
+  duplicate: ['Same as record', 'इस रिकॉर्ड की कॉपी', 'या नोंदीची प्रत'],
+  ambiguous: ['Day or month first? Choose a date order in Rules or enter YYYY-MM-DD.', 'पहले दिन या महीना? नियम में क्रम चुनें या YYYY-MM-DD लिखें।', 'आधी दिवस की महिना? नियमात क्रम निवडा किंवा YYYY-MM-DD लिहा.'],
+  badDate: ['Check the date and day/month order.', 'तारीख और दिन व महीने का क्रम जाँचें।', 'तारीख आणि दिवस व महिन्याचा क्रम तपासा.'],
+  badMoney: ['Check the commas, sign and decimal places.', 'कॉमा, चिह्न और दशमलव जाँचें।', 'स्वल्पविराम, चिन्ह आणि दशांश तपासा.'],
+  precise: ['Long amount. Counted in the total, saved as Excel text.', 'बड़ी रकम। जोड़ में शामिल है, Excel में टेक्स्ट रहेगी।', 'मोठी रक्कम. बेरजेत समाविष्ट आहे, Excel मध्ये मजकूर राहील.'],
+  formula: ['Formula-like text. Excel will store it as text.', 'फ़ॉर्मूला जैसा डेटा। Excel में टेक्स्ट रहेगा।', 'सूत्रासारखा मजकूर. Excel मध्ये मजकूर राहील.'],
+  blank: ['Empty record retained.', 'खाली रिकॉर्ड रखा गया है।', 'रिकामी नोंद ठेवली आहे.'],
+  left: ['Check highlighted rows. Tap a row to see the reason and edit it.', 'रंगीन पंक्ति पर टैप करके कारण देखें और बदलाव करें।', 'रंगीत ओळीवर टॅप करून कारण पहा व बदल करा.'],
+  counted: ['Included in total', 'जोड़ में शामिल', 'बेरजेत समाविष्ट'],
+  sumHelp: ['Only valid INR amounts count. Repeats count unless omitted.', 'सिर्फ़ सही रकम जोड़ी है। कॉपी हटाने तक वह भी गिनी जाती है।', 'फक्त वैध रक्कम मोजली आहे. वगळेपर्यंत पुनरावृत्तीही मोजली जाते.'],
+  totals: ['Column totals', 'कॉलम का जोड़', 'स्तंभांची बेरीज'],
+  note: ['No changes are written to your original file.', 'आपकी मूल फ़ाइल नहीं बदलेगी।', 'मूळ फाइलमध्ये बदल होणार नाही.'],
+  headerFlag: ['Formula-like header will be protected.', 'फ़ॉर्मूला जैसे शीर्षक को टेक्स्ट रखा जाएगा।', 'सूत्रासारखे शीर्षक मजकूर म्हणून ठेवले जाईल.'],
+  editHelp: ['Edit the source values below. Rules run again when you save.', 'नीचे डेटा बदलें। सेव करने पर नियम दोबारा लागू होंगे।', 'खालील मजकूर बदला. जतन केल्यावर नियम पुन्हा लागू होतील.'],
+  undoRow: ['Restore row', 'पंक्ति वापस लाएँ', 'मूळ ओळ वापरा'],
+  order: ['Date order', 'तारीख का क्रम', 'तारखेचा क्रम'],
+  ask: ['Flag unclear dates', 'अस्पष्ट तारीख दिखाएँ', 'संदिग्ध तारखा दाखवा'],
+  dmy: ['Day first (DD/MM/YYYY)', 'दिन पहले (DD/MM/YYYY)', 'दिवस आधी (DD/MM/YYYY)'],
+  mdy: ['Month first (MM/DD/YYYY)', 'महीना पहले (MM/DD/YYYY)', 'महिना आधी (MM/DD/YYYY)'],
+  trim: ['Trim outer spaces', 'शुरू और अंत की खाली जगह हटाएँ', 'सुरुवात व शेवटच्या जागा काढा'],
+  dedupe: ['Skip exact repeats after the first', 'पहली कॉपी रखकर बाकी समान पंक्तियाँ हटाएँ', 'पहिली प्रत ठेवून तंतोतंत जुळणाऱ्या ओळी वगळा'],
+  kind: ['Column types', 'कॉलम का प्रकार', 'स्तंभांचे प्रकार'],
+  typeHelp: ['Suggested from headers. Set IDs and phone numbers to Text.', 'सुझाव शीर्षक से बने हैं। आईडी और फ़ोन के लिए टेक्स्ट चुनें।', 'शीर्षकानुसार सुचवले आहे. आयडी आणि फोनसाठी मजकूर निवडा.'],
+  text: ['Text', 'टेक्स्ट', 'मजकूर'],
+  money: ['Rupees', 'रुपये', 'रुपये'],
+  date: ['Date', 'तारीख', 'तारीख'],
+  apply: ['Apply rules', 'नियम लगाएँ', 'नियम लावा'],
+  save: ['Save row', 'सेव करें', 'जतन करा'],
+  close: ['Close', 'बंद करें', 'बंद करा'],
+  cancel: ['Cancel', 'रद्द करें', 'रद्द करा'],
+  pasteHelp: ['Include the column names in the first row. Paste cells from a spreadsheet or enter CSV text.', 'पहली पंक्ति में कॉलम के नाम रखें। शीट से सेल या CSV टेक्स्ट पेस्ट करें।', 'पहिल्या ओळीत स्तंभांची नावे ठेवा. शीटमधील सेल किंवा CSV मजकूर पेस्ट करा.'],
+  sep: ['Separator', 'विभाजक', 'विभाजक'],
+  auto: ['Detect automatically', 'अपने आप पहचानें', 'आपोआप ओळखा'],
+  comma: ['Comma (,)', 'कॉमा (,)', 'स्वल्पविराम (,)'],
+  tab: ['Tab', 'टैब', 'टॅब'],
+  inspect: ['Check data', 'डेटा जाँचें', 'डेटा तपासा'],
+  clipboard: ['Pasted data', 'पेस्ट किया डेटा', 'पेस्ट केलेला डेटा'],
+  formats: ['UTF-8 • CSV or TSV • up to 2 MiB', 'UTF-8 • CSV या TSV • 2 MiB तक', 'UTF-8 • CSV किंवा TSV • 2 MiB पर्यंत'],
+  download: ['Export data', 'डेटा डाउनलोड करें', 'डेटा डाउनलोड करा'],
+  allExport: ['Exports all included rows, regardless of the current filter.', 'फ़िल्टर के बावजूद सभी चुनी पंक्तियाँ डाउनलोड होंगी।', 'फिल्टर काहीही असले तरी सर्व समाविष्ट ओळी डाउनलोड होतील.'],
+  pending: ['Review flags remain. Check the Review sheet before using the data.', 'कुछ जाँच बाकी है। पहले Review शीट देखें।', 'काही तपासण्या बाकी आहेत. आधी Review शीट पहा.'],
+  excel: ['Excel workbook', 'Excel फ़ाइल', 'Excel फाइल'],
+  excelHelp: ['Data + Review sheets. Keeps IDs as text and valid amounts as numbers where possible.', 'Data और Review शीट। आईडी टेक्स्ट और सही रकम जहाँ संभव हो नंबर रहेगी।', 'Data व Review शीट. आयडी मजकूर आणि शक्य तिथे रक्कम संख्या म्हणून राहील.'],
+  csvHelp: ['Adds an apostrophe before formula-like text. Import IDs as text to keep leading zeros.', 'फ़ॉर्मूला जैसे डेटा के आगे अपॉस्ट्रफ़ी लगेगी। शून्य बचाने के लिए आईडी टेक्स्ट की तरह खोलें।', 'सूत्रासारख्या मजकुरापुढे अवतरणचिन्ह येईल. सुरुवातीची शून्ये ठेवण्यासाठी आयडी मजकूर म्हणून उघडा.'],
+  report: ['Issue report', 'जाँच रिपोर्ट', 'तपासणी अहवाल'],
+  reportHelp: ['Record numbers and flags. Excludes cell values and names.', 'रिकॉर्ड नंबर और कारण। सेल का डेटा और नाम शामिल नहीं हैं।', 'नोंद क्रमांक आणि कारणे. सेलमधील मजकूर किंवा नावे नाहीत.'],
+  config: ['Save rules', 'नियम डाउनलोड करें', 'नियम डाउनलोड करा'],
+  configHelp: ['For the command line. Includes column names and settings.', 'कमांड लाइन के लिए। इसमें कॉलम के नाम और सेटिंग हैं।', 'कमांड लाइनसाठी. यात स्तंभांची नावे आणि सेटिंग आहेत.'],
+  downloaded: ['Download requested. Check your Downloads folder.', 'डाउनलोड शुरू किया। Downloads फ़ोल्डर देखें।', 'डाउनलोड सुरू केले. Downloads फोल्डर पहा.'],
+  how1: ['Open UTF-8 CSV or paste a range with headers. For an Excel input, save a CSV copy first.', 'शीर्षक के साथ CSV खोलें या सेल पेस्ट करें। Excel से पहले CSV कॉपी सेव करें।', 'शीर्षकांसह CSV उघडा किंवा सेल पेस्ट करा. Excel मधून आधी CSV प्रत जतन करा.'],
+  how2: ['Check column types in Rules. Tap a row to fix values. Original shows the untouched file. Preview shows the output.', 'नियम में कॉलम का प्रकार देखें। पंक्ति पर टैप करके बदलें। मूल और परिणाम की तुलना करें।', 'नियमात स्तंभाचे प्रकार तपासा. ओळीवर टॅप करून दुरुस्त करा. मूळ आणि नवीन डेटा पाहा.'],
+  how3: ['Try the sample. Choose day first, skip repeats and change the sample amount ₹12,40 to 1240. The total becomes ₹1,34,267.20.', 'उदाहरण में दिन पहले चुनें, कॉपी हटाएँ और ₹12,40 को 1240 करें। जोड़ ₹1,34,267.20 होगा।', 'नमुन्यात दिवस आधी निवडा, पुनरावृत्ती वगळा आणि ₹12,40 ऐवजी 1240 लिहा. बेरीज ₹1,34,267.20 होईल.'],
+  how4: ['Download before closing. Work is held in memory. This app makes no network requests. Exported files contain your data.', 'बंद करने से पहले डाउनलोड करें। डेटा सिर्फ़ मेमोरी में है। ऐप नेटवर्क पर डेटा नहीं भेजता।', 'बंद करण्यापूर्वी डाउनलोड करा. डेटा फक्त मेमरीत आहे. अॅप नेटवर्कवर डेटा पाठवत नाही.'],
+  header: ['Use unique, non-empty column names.', 'हर कॉलम का अलग नाम रखें।', 'प्रत्येक स्तंभाला वेगळे नाव द्या.'],
+  long: ['Cell exceeds 16,000 characters.', 'सेल में 16,000 से अधिक अक्षर हैं।', 'सेलमध्ये 16,000 पेक्षा जास्त अक्षरे आहेत.'],
+  size: ['Keep the input under 2 MiB.', 'फ़ाइल 2 MiB तक रखें।', 'फाइल 2 MiB पर्यंत ठेवा.'],
+  limit: ['Limit of 10,000 data rows, 100 columns and 100,000 cells including headers.', 'सीमा 10,000 पंक्तियाँ, 100 कॉलम और शीर्षक सहित 1,00,000 सेल।', 'मर्यादा 10,000 ओळी, 100 स्तंभ आणि शीर्षकांसह 1,00,000 सेल.'],
+  quote: ['Check the double quotes in this field.', 'इस सेल के दोहरे उद्धरण जाँचें।', 'या सेलमधील दुहेरी अवतरणचिन्हे तपासा.'],
+  width: ['Column count differs from header. Put quotes around amounts containing commas or check the separator.', 'कॉलम की संख्या अलग है। कॉमा वाली रकम को दोहरे उद्धरण में रखें या विभाजक जाँचें।', 'स्तंभांची संख्या वेगळी आहे. स्वल्पविराम असलेली रक्कम दुहेरी अवतरणात ठेवा किंवा विभाजक तपासा.'],
+  empty: ['Enter some data first.', 'पहले डेटा डालें।', 'आधी डेटा द्या.'],
+  noRows: ['Add at least one row after the header.', 'शीर्षक के बाद एक पंक्ति डालें।', 'शीर्षकानंतर किमान एक ओळ द्या.'],
+  character: ['Unsupported character. Save as UTF-8 CSV.', 'अमान्य अक्षर। UTF-8 CSV में सेव करें।', 'अवैध अक्षर. UTF-8 CSV म्हणून जतन करा.'],
+  encoding: ['Open a UTF-8 CSV or TSV file. Convert Excel workbooks to CSV first.', 'UTF-8 CSV या TSV खोलें। Excel को पहले CSV बनाएँ।', 'UTF-8 CSV किंवा TSV उघडा. Excel आधी CSV मध्ये बदला.'],
+  failed: ['Could not complete this action. Try a smaller UTF-8 file.', 'काम पूरा नहीं हुआ। छोटी UTF-8 फ़ाइल आज़माएँ।', 'काम पूर्ण झाले नाही. लहान UTF-8 फाइल वापरा.'],
+  hide: ['Clear data', 'डेटा हटाएँ', 'डेटा काढा'],
+  clear: ['Clear this file and return to the sample?', 'यह फ़ाइल हटाकर उदाहरण खोलें?', 'ही फाइल काढून नमुना उघडायचा?']
+};
+
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const langIndex = () => ['en', 'hi', 'mr'].indexOf($('lang').value);
+  const t = id => words[id]?.[langIndex()] || id;
+  function icon(id) {
+    const url = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(url, 'svg'), use = document.createElementNS(url, 'use');
+    svg.setAttribute('class','icon');
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href', '#i-' + id);
+    svg.append(use);
+    return svg;
+  }
+  function button(text, run, cls, glyph) {
+    const b = el('button', cls, text);
+    if (glyph) b.prepend(icon(glyph));
+    b.onclick = run;
+    return b;
+  }
+  function select(label, options, value, id) {
+    const s = el('select');
+    s.id = id;
+    s.setAttribute('aria-label',label);
+    for (const [code, title] of options) s.add(new Option(t(title), code));
+    s.value = value;
+    return s;
+  }
+  function field(title, input, cls = 'field') {
+    const label = el('label', cls);
+    label.append(el('span','',title),input);
+    return label;
+  }
+  function box(title, on) {
+    const label = el('label');
+    const input = el('input');
+    input.type = 'checkbox';
+    input.checked = on;
+    label.append(input, t(title));
+    $('body').append(label);
+    return input;
+  }
+  function showError(error) {
+    const node = $($('dialog').open ? 'dialogError' : 'error');
+    const where = error.record ? t('row') + ' ' + error.record +
+      (error.column ? ' · ' + t('columns') + ' ' + error.column : '') + ' — ' : '';
+    node.textContent = where + t(words[error.code] ? error.code : 'failed');
+    node.hidden = false;
+    node.scrollIntoView({block:'nearest'});
+  }
+  let timer;
+  function notify(key) {
+    const node = $('notice');
+    node.textContent = t(key);
+    node.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { node.hidden = true; }, 3500);
+  }
+  const close = () => $('dialog').close();
+  function modal(heading) {
+    $('heading').textContent = heading;
+    $('dialogError').hidden = true;
+    $('body').replaceChildren();
+    $('foot').replaceChildren();
+    if (!$('dialog').open) $('dialog').showModal();
+    $('body').scrollTop = 0;
+    return $('body');
+  }
+
+  let original, table, result, filename, sample, edited, customRules;
+  let filter = 'all', mode = 'after', page = 0;
+  const pageSize = 12;
+  const changed = row => row.omit || edited.has(row.number) || row.cells.some(cell => cell.changed);
+  function load(text, name, isSample, sep = 'auto') {
+    const parsed = Nimbu.parse(text, sep);
+    if ((edited?.size || customRules) && !confirm(t('replace'))) return;
+    original = parsed;
+    filename = name;
+    sample = isSample;
+    reset();
+  }
+  function reset() {
+    table = { ...original, rows: original.rows.slice(), editBytes: 0 };
+    edited = new Set();
+    customRules = false;
+    result = Nimbu.review(table);
+    page = 0;
+    filter = 'all';
+    mode = 'after';
+    $('error').hidden = true;
+    if ($('dialog').open) close();
+    render();
+  }
+  function rerun(options = result.options) {
+    result = Nimbu.review(table, options);
+    close();
+    mode = 'after';
+    render();
+  }
+  function setFilter(key) {
+    filter = key;
+    page = 0;
+    render();
+  }
+  function metric(title, number, glyph, click) {
+    const stat = button('', click, 'stat');
+    const label = el('span', 'stathead');
+    label.append(el('span', '', title), icon(glyph));
+    const strong = el('strong');
+    strong.append(el('span','',number));
+    stat.append(label, strong);
+    $('metrics').append(stat);
+    return stat;
+  }
+  function message(issue) {
+    const prefix = issue.column !== null ? result.header[issue.column] + ' — ' : '';
+    return prefix + t(issue.code) + (issue.first ? ' #' + issue.first : '');
+  }
+  function labelFor(row) {
+    return t('detail') + ' ' + row.number + (row.issues.length ? '. ' + row.issues.map(message).join(' ') : '');
+  }
+
+  function render() {
+    const { stats, records, header, totals } = result;
+    const data = { all: records, attention: records.filter(r => r.issues.length), changes: records.filter(changed) };
+    const list = data[filter];
+    const countPages = Math.max(1, Math.ceil(list.length / pageSize));
+    page = Math.min(page, countPages - 1);
+    $('filename').textContent = filename || t('clipboard');
+    $('sample').hidden = !sample;
+    $('clear').hidden = sample;
+    $('reset').disabled = !edited.size && !customRules;
+    $('metrics').replaceChildren();
+    metric(t('rows'), stats.output, 'rows', () => setFilter('all'));
+    metric(t('normalized'), stats.changes, 'spark', () => setFilter('changes'));
+    metric(t('flagged'), stats.review, 'flag', () => setFilter('attention'));
+    if (totals.length) {
+      const amount = totals[0];
+      const tile = metric(header[amount.column] + ' · ' + amount.count + '/' + stats.output,
+        '₹' + amount.display, 'sum', showTotals);
+      tile.title = t('totals') + ' • ' + t('sumHelp');
+      tile.querySelector('strong').append(icon('next'));
+    } else metric(t('columns'), header.length, 'rules', showRules);
+    $('filters').replaceChildren();
+    for (const key of Object.keys(data)) {
+      const b = button(t(key), () => setFilter(key));
+      b.append(el('small','',data[key].length));
+      b.setAttribute('aria-pressed',filter === key);
+      $('filters').append(b);
+    }
+    $('mode').replaceChildren();
+    for (const key of ['before','after']) {
+      const b = button(t(key), () => { mode = key; render(); });
+      b.setAttribute('aria-pressed',mode === key);
+      $('mode').append(b);
+    }
+    $('warn').hidden = result.headerIssues.length === 0;
+    $('warn').textContent = t('headerFlag');
+    $('data').replaceChildren();
+    if (!list.length) $('data').append(el('div','empty', t(filter === 'attention' ? 'ready' : 'nothing')));
+    else renderRows(list.slice(page * pageSize, (page + 1) * pageSize));
+    $('tip').textContent = stats.review ? t('left') : t('note');
+    const pageInfo = list.length ? (page * pageSize + 1) + '–' +
+      Math.min((page + 1) * pageSize, list.length) + ' / ' + list.length : '0 / 0';
+    $('summary').textContent = stats.review + ' ' + t('flagged') + '. ' + t(filter) + ' ' + pageInfo;
+    const pages = $('pages');
+    pages.replaceChildren(el('small','',pageInfo));
+    if (countPages > 1) {
+      for (const dir of [-1,1]) {
+        const b = button('', () => {
+          page += dir;
+          render();
+          $('filters').scrollIntoView({block:'start'});
+        }, '', dir < 0 ? 'back' : 'next');
+        b.setAttribute('aria-label', t(dir < 0 ? 'previous' : 'next'));
+        b.disabled = page + dir < 0 || page + dir >= countPages;
+        pages.append(b);
+      }
+    }
+  }
+
+  function renderRows(rows) {
+    const grid = el('div','grid'), phone = el('div','phone');
+    const tbl = el('table'), body = el('tbody'), head = tbl.createTHead().insertRow();
+    const cols = result.header;
+    const types = result.options.types;
+    const alignment = i => types[i] === 'money' ? 'numeric' : '';
+    const before = mode === 'before';
+    head.append(el('th','','#'));
+    cols.forEach((s, i) => head.append(el('th', alignment(i), s)));
+    head.append(el('th'));
+    tbl.append(body);
+    grid.append(tbl);
+    for (const row of rows) {
+      const raw = original.rows[row.number - 2];
+      const activate = () => editRow(row);
+      const cls = row.issues.length ? 'flagged' : row.omit && !before ? 'strike' : '';
+      const tr = el('tr', cls);
+      tr.onclick = activate;
+      tr.title = labelFor(row);
+      tr.append(el('td','',row.number));
+      const card = button('', activate, 'card ' + cls);
+      const top = el('span','top');
+      top.append(el('small','',t('row') + ' ' + row.number),icon('edit'));
+      const pairs = el('span','pairs');
+      card.append(top,pairs);
+      const flagCols = new Set(row.issues.map(item => item.column));
+      for (let i = 0; i < cols.length; i++) {
+        const value = before ? raw[i] : row.cells[i].value;
+        const flag = flagCols.has(i);
+        const mark = !before && value !== raw[i];
+        const v = el('span',flag ? 'warn' : mark ? 'changed' : '');
+        if (flag) v.append(icon('flag'));
+        const short = value.length > 100 ? value.slice(0,100) + '…' : value;
+        v.append(el('span','',short || '—'));
+        const td = el('td',alignment(i));
+        td.append(v);
+        tr.append(td);
+        const pair = el('span','pair');
+        pair.append(el('small','',cols[i]), v.cloneNode(true));
+        pairs.append(pair);
+      }
+      const rowIssue = row.issues.find(issue => issue.column === null);
+      if (rowIssue || row.omit) {
+        const note = row.omit ? t('omitted') : message(rowIssue);
+        tr.cells[1].append(' ', el('span','warn',note));
+        card.append(el('span','warn',note));
+      }
+      const pencil = button('', null, 'plain', 'edit');
+      pencil.setAttribute('aria-label', labelFor(row));
+      const action = el('td');
+      action.append(pencil);
+      tr.append(action);
+      body.append(tr);
+      phone.append(card);
+    }
+    $('data').append(grid,phone);
+  }
+
+  function showTotals() {
+    const body = modal(t('totals'));
+    body.append(el('p','',t('sumHelp')));
+    for (const sum of result.totals) {
+      const div = el('div','block');
+      div.append(el('h3','',result.header[sum.column]),el('h2','','₹' + sum.display),
+        el('small','',t('counted') + ' · ' + sum.count + ' / ' + result.stats.output));
+      body.append(div);
+    }
+    $('foot').append(button(t('close'),close,'solid'));
+  }
+
+  function showRules() {
+    const body = modal(t('rules'));
+    const opt = result.options;
+    const order = select(t('order'),[['ask','ask'],['dmy','dmy'],['mdy','mdy']],opt.order,'order');
+    body.append(field(t('order'),order));
+    const trim = box('trim',opt.trim);
+    const dedupe = box('dedupe',opt.dedupe);
+    const block = el('div','block');
+    block.append(el('h3','',t('kind')),el('p','',t('typeHelp')));
+    const inputs = result.header.map((name,i) => {
+      const s = select(name,[['text','text'],['money','money'],['date','date']],opt.types[i],'kind' + i);
+      block.append(field(name,s,'split'));
+      return s;
+    });
+    body.append(block);
+    $('foot').append(button(t('cancel'),close), button(t('apply'),() => {
+      customRules = true;
+      page = 0;
+      rerun({order:order.value, trim:trim.checked, dedupe:dedupe.checked, types:inputs.map(s => s.value)});
+    },'solid'));
+  }
+
+  function editRow(row) {
+    const body = modal(t('row') + ' #' + row.number);
+    const idx = row.number - 2;
+    for (const issue of row.issues) {
+      const detail = message(issue) + (issue.code === 'duplicate' ? '. ' + t('keepAll') : '');
+      body.append(el('div','callout',detail));
+    }
+    if (row.omit) body.append(el('div','callout',t('omitted') + ' · #' + row.duplicateOf));
+    body.append(el('p','',t('editHelp')));
+    const inputs = table.rows[idx].map((value,i) => {
+      const input = el('textarea');
+      input.rows = value.includes('\n') || value.length > 40 ? 3 : 1;
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+      input.value = value;
+      input.id = 'value' + i;
+      const label = field(result.header[i],input);
+      if (row.cells[i].changed) label.append(el('small','changed','→ ' + row.cells[i].value));
+      body.append(label);
+      if (row.issues.some(f => f.code === 'ambiguous' && f.column === i)) {
+        const choices = el('div','cluster choices');
+        body.append(el('small','',t('chooseOne')), choices);
+        for (const format of ['dmy','mdy']) {
+          const iso = Nimbu.parseDate(value,format).value;
+          const pretty = new Date(iso + 'T00:00:00Z').toLocaleDateString(document.documentElement.lang + '-IN',
+            {year:'numeric', month:'short', day:'numeric', timeZone:'UTC'});
+          const choice = button(pretty, () => {
+            input.value = iso;
+            for (const b of choices.children) b.setAttribute('aria-pressed', b === choice);
+          });
+          choice.setAttribute('aria-pressed','false');
+          choices.append(choice);
+        }
+        input.oninput = () => {
+          for (const b of choices.children) b.setAttribute('aria-pressed','false');
+        };
+      }
+      return input;
+    });
+    function replace(values) {
+      try {
+        values.forEach((v,i) => Nimbu.validateCell(v,row.number,i+1));
+        // Bound the combined edits even if many rows are individually valid.
+        const size = new TextEncoder().encode(values.join('')).length;
+        const prior = new TextEncoder().encode(table.rows[idx].join('')).length;
+        const delta = size - prior;
+        if (table.editBytes + delta > Nimbu.limits.bytes) throw new Nimbu.InputError('size');
+        table.editBytes += delta;
+        table.rows[idx] = values;
+        if (values.some((v,i) => v !== original.rows[idx][i])) edited.add(row.number);
+        else edited.delete(row.number);
+        rerun();
+      } catch (e) { showError(e); }
+    }
+    if (edited.has(row.number)) $('foot').append(button(t('undoRow'), () => replace(original.rows[idx]),'link'));
+    $('foot').append(button(t('cancel'),close), button(t('save'),() => replace(inputs.map((input,i) => {
+      const old = table.rows[idx][i];
+      return input.value === old.replace(/\r\n?/g,'\n') ? old : input.value;
+    })),'solid'));
+  }
+
+  function showPaste() {
+    const body = modal(t('paste'));
+    const paste = el('textarea');
+    paste.id = 'pasted';
+    paste.rows = 6;
+    paste.spellcheck = false;
+    paste.autocomplete = 'off';
+    paste.setAttribute('aria-label',t('paste'));
+    paste.placeholder = 'Invoice,Date,Amount\n0001,31/12/2026,"₹1,250.00"';
+    const sep = select(t('sep'),[['auto','auto'],[',','comma'],['\t','tab'],[';',';'],['|','|']],'auto','sep');
+    body.append(el('p','',t('pasteHelp')),paste,field(t('sep'),sep,'split'));
+    $('foot').append(button(t('cancel'),close), button(t('inspect'),() => {
+      try { load(paste.value,'',false,sep.value); }
+      catch (e) { showError(e); }
+    },'solid'));
+    paste.focus();
+  }
+
+  function download(ext, mime, make) {
+    try {
+      const blob = new Blob([make()],{type:mime});
+      const link = el('a');
+      const name = (filename || 'sheet').replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64);
+      link.download = (name || 'sheet') + '-nimbu.' + ext;
+      link.href = URL.createObjectURL(blob);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href),30000);
+      close();
+      notify('downloaded');
+    } catch (error) { showError(error); }
+  }
+
+  function showExport() {
+    const body = modal(t('download'));
+    body.append(el('p','',t('rows') + ' • ' + result.stats.output + '. ' + t('allExport')));
+    if (result.stats.review || result.headerIssues.length) body.append(el('div','callout',t('pending')));
+    const tile = (label, help, ext, mime, make) => {
+      const b = button('',() => download(ext,mime,make),'tile');
+      const text = el('span','',label + '  ·  .' + ext);
+      text.append(el('small','',t(help)));
+      b.append(text,icon('export'));
+      body.append(b);
+    };
+    tile(t('excel'),'excelHelp','xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      () => NimbuWorkbook(result));
+    tile('CSV','csvHelp','csv','text/csv;charset=utf-8',() => Nimbu.csv(result));
+    tile(t('report'),'reportHelp','report.json','application/json',() => JSON.stringify(Nimbu.diagnostics(result),null,2));
+    tile(t('config'),'configHelp','rules.json','application/json',() =>
+      JSON.stringify({version:1, header:result.header, delimiter:result.delimiter, options:result.options},null,2));
+  }
+
+  function guide() {
+    const body = modal(t('guide'));
+    const list = el('ol');
+    for (let i = 1; i <= 4; i++) list.append(el('li','',t('how'+i)));
+    body.append(list,el('small','',t('limit')));
+    $('foot').append(button(t('again'),() => load(DEMO,'sample.csv',true)),button(t('close'),close,'solid'));
+  }
+  async function readFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > Nimbu.limits.bytes) throw new Nimbu.InputError('size');
+      if (/\.xlsx?$/i.test(file.name)) throw new Nimbu.InputError('encoding');
+      load(Nimbu.decode(await file.arrayBuffer()),file.name,false);
+    } catch (error) { showError(error); }
+  }
+
+  function localize() {
+    document.documentElement.lang = $('lang').value;
+    for (const node of document.querySelectorAll('[data-label]')) {
+      node.textContent = t(node.dataset.label);
+      if (node.dataset.icon) node.prepend(icon(node.dataset.icon));
+    }
+    $('lang').setAttribute('aria-label',t('language'));
+    $('dismiss').setAttribute('aria-label',t('close'));
+    $('error').hidden = true;
+  }
+  $('lang').onchange = () => { localize(); render(); };
+  $('open').onclick = () => $('file').click();
+  $('file').onchange = event => { readFile(event.target.files[0]); event.target.value = ''; };
+  $('paste').onclick = showPaste;
+  $('guide').onclick = guide;
+  $('rules').onclick = showRules;
+  $('export').onclick = showExport;
+  $('reset').onclick = () => { if (confirm(t('restore'))) reset(); };
+  $('clear').onclick = () => {
+    if (confirm(t('clear'))) {
+      edited.clear();
+      customRules = false;
+      load(DEMO,'sample.csv',true);
+    }
+  };
+  $('dismiss').onclick = close;
+  $('dialog').onclose = () => {
+    if ($('dialog').open) return;
+    $('body').replaceChildren();
+    $('foot').replaceChildren();
+  };
+  document.addEventListener('dragover',e => {
+    e.preventDefault();
+    if (!$('dialog').open) $('hero').classList.add('dropping');
+  });
+  document.addEventListener('dragleave',() => $('hero').classList.remove('dropping'));
+  document.addEventListener('drop',e => {
+    e.preventDefault();
+    $('hero').classList.remove('dropping');
+    if (!$('dialog').open) readFile(e.dataTransfer.files[0]);
+  });
+  localize();
+  load(DEMO,'sample.csv',true);
+})();
+</script>
+</body>
+</html>

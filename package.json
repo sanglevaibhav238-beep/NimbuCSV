@@ -1,0 +1,15 @@
+{
+  "name": "nimbucsv",
+  "version": "0.1.0",
+  "description": "Review Indian currency, dates and duplicates in CSV files offline. Export a typed Excel workbook or a guarded CSV.",
+  "license": "MIT",
+  "main": "./nimbu.js",
+  "bin": { "nimbucsv": "./cli.js" },
+  "scripts": {
+    "test": "node --test tests.test.js",
+    "build": "node build.js",
+    "verify": "node build.js --check && node --test tests.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["csv", "xlsx", "india", "data-quality", "devanagari", "offline"]
+}
